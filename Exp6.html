@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🌤 Weather App</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: linear-gradient(to right, #00c6ff, #0072ff);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+    }
+
+    #cityInput {
+      padding: 10px 15px;
+      width: 250px;
+      border: none;
+      border-radius: 25px;
+      outline: none;
+      font-size: 1rem;
+      margin-right: 10px;
+    }
+
+    button {
+      background-color: #ffcc00;
+      color: #333;
+      border: none;
+      border-radius: 25px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background-color: #ffd633;
+      transform: scale(1.05);
+    }
+
+    #weather {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      padding: 20px 30px;
+      border-radius: 20px;
+      margin-top: 30px;
+      width: 320px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+      animation: fadeIn 0.6s ease-in-out;
+    }
+
+    #weather h2 {
+      margin-bottom: 10px;
+      font-size: 1.6rem;
+    }
+
+    #weather p {
+      margin: 5px 0;
+      font-size: 1.1rem;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .icon {
+      width: 100px;
+      height: 100px;
+      margin: 10px auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>🌤 Weather in Your City</h1>
+  <div>
+    <input type="text" id="cityInput" placeholder="Enter city name" />
+    <button onclick="getWeather()">Get Weather</button>
+  </div>
+  <div id="weather"></div>
+
+  <script>
+    async function getWeather() {
+      const city = document.getElementById('cityInput').value.trim();
+      const apiKey = 'b2e389f18bec1ec7bdcf181a2cc3bcf5';
+      const url = https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${apiKey}&units=metric;
+
+      const weatherDiv = document.getElementById('weather');
+      weatherDiv.innerHTML = '<p>Loading...</p>';
+
+      try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('City not found 😢');
+
+        const data = await response.json();
+
+        const iconCode = data.weather[0].icon;
+        const iconUrl = https://openweathermap.org/img/wn/${iconCode}@2x.png;
+
+        weatherDiv.innerHTML = `
+          <h2>${data.name}, ${data.sys.country}</h2>
+          <img src="${iconUrl}" alt="Weather icon" class="icon">
+          <p><strong>Temperature:</strong> ${data.main.temp}°C</p>
+          <p><strong>Feels Like:</strong> ${data.main.feels_like}°C</p>
+          <p><strong>Weather:</strong> ${data.weather[0].description}</p>
+          <p><strong>Humidity:</strong> ${data.main.humidity}%</p>
+          <p><strong>Wind Speed:</strong> ${data.wind.speed} m/s</p>
+        `;
+      } catch (error) {
+        weatherDiv.innerHTML = <p>${error.message}</p>;
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Registration Form</title>
+    <style>
+        input { border: 2px solid #ccc; padding: 6px; border-radius: 4px; margin-top: 2px; }
+        input.invalid { border-color: red; background: #ffe8e8; }
+        input.valid { border-color: green; background: #e8ffe8; }
+        .error { color: red; margin-left: 8px; font-size: 0.9em;}
+        #msg { margin-top: 12px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <form id="regForm" novalidate>
+        <div>
+            <input type="text" id="name" placeholder="Full Name" required>
+            <span class="error" id="nameError"></span>
+        </div>
+        <div>
+            <input type="email" id="email" placeholder="Email" required>
+            <span class="error" id="emailError"></span>
+        </div>
+        <div>
+            <input type="password" id="password" placeholder="Password" required>
+            <span class="error" id="passError"></span>
+        </div>
+        <div>
+            <input type="text" id="phone" placeholder="Phone" pattern="[0-9]{10}" required>
+            <span class="error" id="phoneError"></span>
+        </div>
+        <button type="submit">Register</button>
+    </form>
+    <p id="msg"></p>
+
+    <script>
+        const name = document.getElementById('name');
+        const email = document.getElementById('email');
+        const password = document.getElementById('password');
+        const phone = document.getElementById('phone');
+        const nameError = document.getElementById('nameError');
+        const emailError = document.getElementById('emailError');
+        const passError = document.getElementById('passError');
+        const phoneError = document.getElementById('phoneError');
+        const msg = document.getElementById('msg');
+        const form = document.getElementById('regForm');
+
+        function validateName() {
+            if (name.value.trim() === "") {
+                name.classList.add('invalid');
+                name.classList.remove('valid');
+                nameError.textContent = "Name is required.";
+                return false;
+            }
+            name.classList.remove('invalid');
+            name.classList.add('valid');
+            nameError.textContent = "";
+            return true;
+        }
+
+        function validateEmail() {
+            let re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (email.value.trim() === "") {
+                email.classList.add('invalid');
+                email.classList.remove('valid');
+                emailError.textContent = "Email is required.";
+                return false;
+            }
+            if (!re.test(email.value)) {
+                email.classList.add('invalid');
+                email.classList.remove('valid');
+                emailError.textContent = "Invalid email format.";
+                return false;
+            }
+            email.classList.remove('invalid');
+            email.classList.add('valid');
+            emailError.textContent = "";
+            return true;
+        }
+
+        function validatePassword() {
+            let value = password.value;
+            let strong = value.length >= 6 && /[!@#$%^&*(),.?":{}|<>]/.test(value);
+            if (value === "") {
+                password.classList.add('invalid');
+                password.classList.remove('valid');
+                passError.textContent = "Password is required.";
+                return false;
+            }
+            if (!strong) {
+                password.classList.add('invalid');
+                password.classList.remove('valid');
+                passError.textContent = "Weak password (min 6 chars & special char).";
+                return false;
+            }
+            password.classList.remove('invalid');
+            password.classList.add('valid');
+            passError.textContent = "";
+            return true;
+        }
+
+        function validatePhone() {
+            if (phone.value.trim() === "") {
+                phone.classList.add('invalid');
+                phone.classList.remove('valid');
+                phoneError.textContent = "Phone number is required.";
+                return false;
+            }
+            if (!/^[0-9]{10}$/.test(phone.value)) {
+                phone.classList.add('invalid');
+                phone.classList.remove('valid');
+                phoneError.textContent = "Enter a 10-digit number.";
+                return false;
+            }
+            phone.classList.remove('invalid');
+            phone.classList.add('valid');
+            phoneError.textContent = "";
+            return true;
+        }
+
+        name.addEventListener('input', validateName);
+        email.addEventListener('input', validateEmail);
+        password.addEventListener('input', validatePassword);
+        phone.addEventListener('input', validatePhone);
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            let valid = validateName() & validateEmail() & validatePassword() & validatePhone();
+
+            if (valid) {
+                msg.textContent = "Registration Successful!";
+                msg.style.color = "green";
+            } else {
+                msg.textContent = "Please fix errors above.";
+                msg.style.color = "red";
+            }
+        });
+    </script>
+</body>
+</html>
